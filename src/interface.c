@@ -1,27 +1,18 @@
+// interface.c
+// Tudo o que aparece na tela e tudo o que o usuario digita fica aqui.
+
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "interface.h"
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
-
-#define VERM  "\033[31m"
-#define VERDE "\033[32m"
-#define AMAR  "\033[33m"
-#define NEG   "\033[1m"
-#define RESET "\033[0m"
-
+// No Windows, muda a tela para aceitar acentos
 void preparar_terminal(void) {
 #ifdef _WIN32
-    SetConsoleOutputCP(65001);                   /* acentos em UTF-8 */
-    HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);  /* cores ANSI */
-    DWORD modo = 0;
-    if (GetConsoleMode(h, &modo)) SetConsoleMode(h, modo | 0x0004);
+    system("chcp 65001 > nul");
 #endif
 }
 
+// Limpa a tela (o comando muda de acordo com o sistema)
 void limpar_tela(void) {
 #ifdef _WIN32
     system("cls");
@@ -30,89 +21,116 @@ void limpar_tela(void) {
 #endif
 }
 
+// Limpa o que sobrou digitado no teclado (evita bugs com scanf)
+static void limpar_buffer(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+        // so descarta os caracteres ate o ENTER
+    }
+}
+
+// Pausa ate o usuario apertar ENTER
 void esperar_enter(void) {
-    char buf[16];
-    printf("\n[ENTER para continuar]");
-    if (!fgets(buf, sizeof buf, stdin)) exit(0);
+    printf("\n[Aperte ENTER para continuar]");
+    getchar();
 }
 
-static int ler_int(const char *msg, int min, int max) {
-    char buf[64];
-    int v;
-    for (;;) {
-        printf("%s", msg);
-        if (!fgets(buf, sizeof buf, stdin)) exit(0);
-        if (sscanf(buf, "%d", &v) == 1 && v >= min && v <= max) return v;
-        printf("Opção inválida (digite um número de %d a %d).\n", min, max);
-    }
+// Le um numero e repete a pergunta ate ele estar entre min e max
+static int ler_numero(char mensagem[], int min, int max) {
+    int numero;
+    int lidos;
+
+    do {
+        printf("%s", mensagem);
+        lidos = scanf("%d", &numero);
+        limpar_buffer();
+
+        if (lidos != 1 || numero < min || numero > max) {
+            printf("Opção inválida! Digite um número de %d a %d.\n", min, max);
+        }
+    } while (lidos != 1 || numero < min || numero > max);
+
+    return numero;
 }
 
+// Pergunta quantos jogadores vao jogar (3 a 5)
 int ler_qtd_jogadores(void) {
-    printf(NEG "=== EXPLODING KITTENS - CaTI's ===\n" RESET "\n");
-    return ler_int("Quantos jogadores (3 a 5)? ", MIN_JOGADORES, MAX_JOGADORES);
+    printf("=== EXPLODING KITTENS - CaTI's ===\n\n");
+    return ler_numero("Quantos jogadores (3 a 5)? ", MIN_JOGADORES, MAX_JOGADORES);
 }
 
-void ler_nomes(Jogo *j, int qtd) {
-    for (int i = 0; i < qtd; i++) {
-        char buf[64];
-        printf("Nome do jogador %d: ", i + 1);
-        if (!fgets(buf, sizeof buf, stdin)) exit(0);
-        buf[strcspn(buf, "\r\n")] = '\0';
-        if (buf[0] == '\0') snprintf(buf, sizeof buf, "Jogador %d", i + 1);
-        snprintf(j->jogadores[i].nome, MAX_NOME, "%.*s", MAX_NOME - 1, buf);
+// Le o nome de cada jogador
+void ler_nomes(Jogo *jogo, int qtd) {
+    int i;
+
+    for (i = 0; i < qtd; i++) {
+        printf("Nome do jogador %d (sem espaços): ", i + 1);
+        scanf("%29s", jogo->jogadores[i].nome);
+        limpar_buffer();
     }
 }
 
+// Pergunta quantas cartas tem o baralho no comeco
 int ler_cartas_iniciais(int bombas) {
     printf("\nO jogo terá %d bomba(s) (jogadores - 1).\n", bombas);
     printf("Depois de distribuir as cartas e colocar as bombas,\n");
-    return ler_int("quantas cartas há no baralho (contando as bombas)? ",
-                   bombas + 1, 200);
+    return ler_numero("quantas cartas há no baralho (contando as bombas)? ", bombas + 1, 200);
 }
 
-void mostrar_placar(const Jogo *j) {
-    double chance = chance_explodir(j);
-    const char *cor = chance >= 30 ? VERM : (chance >= 15 ? AMAR : VERDE);
+// Mostra o estado do jogo no inicio de cada turno
+void mostrar_placar(Jogo *jogo) {
+    int i;
 
     limpar_tela();
     printf("========================================\n");
-    printf(NEG "Vez de: %s" RESET "  (turnos restantes: %d)\n",
-           j->jogadores[j->atual].nome, j->turnosRestantes);
+    printf("Vez de: %s (turnos restantes: %d)\n",
+           jogo->jogadores[jogo->vezAtual].nome, jogo->turnosRestantes);
     printf("========================================\n");
-    printf("Cartas: %d | Bombas: %d | Chance de explodir: %s%.1f%%" RESET "\n",
-           j->cartas, j->bombas, cor, chance);
+    printf("Cartas: %d | Bombas: %d | Chance de explodir: %.1f%%\n",
+           jogo->cartas, jogo->bombas, chance_explodir(jogo));
+
+    // lista quem ainda esta vivo
     printf("Vivos: ");
-    for (int i = 0; i < j->qtdJogadores; i++)
-        if (j->jogadores[i].vivo) printf("[%s] ", j->jogadores[i].nome);
+    for (i = 0; i < jogo->qtdJogadores; i++) {
+        if (jogo->jogadores[i].vivo == 1) {
+            printf("[%s] ", jogo->jogadores[i].nome);
+        }
+    }
+
+    // lista quem ja foi eliminado
     printf("\nEliminados: ");
-    int algum = 0;
-    for (int i = 0; i < j->qtdJogadores; i++)
-        if (!j->jogadores[i].vivo) { printf("%s ", j->jogadores[i].nome); algum = 1; }
-    if (!algum) printf("-");
+    for (i = 0; i < jogo->qtdJogadores; i++) {
+        if (jogo->jogadores[i].vivo == 0) {
+            printf("%s ", jogo->jogadores[i].nome);
+        }
+    }
     printf("\n----------------------------------------\n");
 }
 
+// Mostra o menu do turno e devolve a opcao escolhida
 int ler_opcao_turno(void) {
-    printf("Como terminou o turno?\n"
-           "  1 - Comprei carta (segura)\n"
-           "  2 - Comprei bomba e desarmei\n"
-           "  3 - Comprei bomba e explodi\n"
-           "  4 - Pulei\n"
-           "  5 - Ataquei\n"
-           "  0 - Sair\n");
-    return ler_int("> ", 0, 5);
+    printf("Como terminou o turno?\n");
+    printf("  1 - Comprei carta (segura)\n");
+    printf("  2 - Comprei bomba e desarmei\n");
+    printf("  3 - Comprei bomba e explodi\n");
+    printf("  4 - Pulei\n");
+    printf("  5 - Ataquei\n");
+    printf("  0 - Sair\n");
+    return ler_numero("> ", 0, 5);
 }
 
-void mostrar_mensagem(const char *msg) {
-    printf("\n%s\n", msg);
+// Mostra um aviso e espera o usuario ler
+void mostrar_mensagem(char mensagem[]) {
+    printf("\n%s\n", mensagem);
     esperar_enter();
 }
 
-void mostrar_vencedor(const Jogo *j) {
+// Mostra quem ganhou
+void mostrar_vencedor(Jogo *jogo) {
+    int posicao = posicao_vencedor(jogo);
+
     limpar_tela();
-    int v = indice_vencedor(j);
-    if (v >= 0)
-        printf(NEG VERDE "\n*** %s é o vencedor! ***\n\n" RESET, j->jogadores[v].nome);
-    else
-        printf("\nFim de jogo.\n\n");
+    if (posicao >= 0) {
+        printf("\n*** %s é o vencedor! ***\n\n", jogo->jogadores[posicao].nome);
+    }
 }
