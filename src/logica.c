@@ -1,88 +1,151 @@
+// logica.c
+// Aqui ficam as regras do jogo: turnos, bombas, ataque e probabilidade.
+
 #include "logica.h"
 
-void iniciar_jogo(Jogo *j, int qtdJogadores, int cartasIniciais) {
-    j->qtdJogadores = qtdJogadores;
-    for (int i = 0; i < qtdJogadores; i++) j->jogadores[i].vivo = 1;
-    j->atual = 0;
-    j->turnosRestantes = 1;
-    j->cartas = cartasIniciais;
-    j->bombas = qtdJogadores - 1;
+// Prepara o jogo para o inicio da partida
+void iniciar_jogo(Jogo *jogo, int qtdJogadores, int cartasIniciais) {
+    int i;
+
+    jogo->qtdJogadores = qtdJogadores;
+
+    // todos os jogadores comecam vivos
+    for (i = 0; i < qtdJogadores; i++) {
+        jogo->jogadores[i].vivo = 1;
+    }
+
+    jogo->vezAtual = 0;          // quem cadastrou primeiro comeca
+    jogo->turnosRestantes = 1;   // um turno normal
+    jogo->cartas = cartasIniciais;
+    jogo->bombas = qtdJogadores - 1;   // regra: bombas = jogadores - 1
 }
 
-int contar_vivos(const Jogo *j) {
-    int c = 0;
-    for (int i = 0; i < j->qtdJogadores; i++)
-        if (j->jogadores[i].vivo) c++;
-    return c;
+// Conta quantos jogadores ainda nao explodiram
+int contar_vivos(Jogo *jogo) {
+    int i;
+    int total = 0;
+
+    for (i = 0; i < jogo->qtdJogadores; i++) {
+        if (jogo->jogadores[i].vivo == 1) {
+            total++;
+        }
+    }
+    return total;
 }
 
-int fim_de_jogo(const Jogo *j) {
-    return contar_vivos(j) <= 1;
+// O jogo acaba quando sobra apenas um jogador vivo
+int fim_de_jogo(Jogo *jogo) {
+    if (contar_vivos(jogo) <= 1) {
+        return 1;
+    }
+    return 0;
 }
 
-int indice_vencedor(const Jogo *j) {
-    if (!fim_de_jogo(j)) return -1;
-    for (int i = 0; i < j->qtdJogadores; i++)
-        if (j->jogadores[i].vivo) return i;
+// Procura quem ganhou (o unico que ainda esta vivo)
+int posicao_vencedor(Jogo *jogo) {
+    int i;
+
+    if (fim_de_jogo(jogo) == 0) {
+        return -1;   // ainda nao tem vencedor
+    }
+
+    for (i = 0; i < jogo->qtdJogadores; i++) {
+        if (jogo->jogadores[i].vivo == 1) {
+            return i;
+        }
+    }
     return -1;
 }
 
-double chance_explodir(const Jogo *j) {
-    if (j->cartas <= 0) return 0.0;
-    return 100.0 * j->bombas / j->cartas;
+// Probabilidade = bombas / cartas * 100
+double chance_explodir(Jogo *jogo) {
+    if (jogo->cartas <= 0) {
+        return 0.0;   // evita dividir por zero
+    }
+    return (double) jogo->bombas / jogo->cartas * 100;
 }
 
-/* Passa a vez para o proximo jogador vivo (pula os eliminados). */
-static void proximo_jogador(Jogo *j) {
+// Passa a vez para o proximo jogador que ainda esta vivo
+static void passar_vez(Jogo *jogo) {
     do {
-        j->atual = (j->atual + 1) % j->qtdJogadores;
-    } while (!j->jogadores[j->atual].vivo);
+        jogo->vezAtual++;
+        // se passou do ultimo jogador, volta para o primeiro
+        if (jogo->vezAtual >= jogo->qtdJogadores) {
+            jogo->vezAtual = 0;
+        }
+    } while (jogo->jogadores[jogo->vezAtual].vivo == 0);   // pula eliminados
 }
 
-/* Encerra UM turno do jogador atual. */
-static void encerrar_turno(Jogo *j) {
-    j->turnosRestantes--;
-    if (j->turnosRestantes <= 0) {
-        proximo_jogador(j);
-        j->turnosRestantes = 1;
+// Termina um turno do jogador atual.
+// Se ainda restam turnos (por causa do Ataque), ele joga de novo.
+static void terminar_turno(Jogo *jogo) {
+    jogo->turnosRestantes--;
+
+    if (jogo->turnosRestantes <= 0) {
+        passar_vez(jogo);
+        jogo->turnosRestantes = 1;
     }
 }
 
-int compra_segura(Jogo *j) {
-    if (j->cartas - j->bombas < 1) return 0;   /* nao ha carta segura no baralho */
-    j->cartas--;
-    encerrar_turno(j);
+// Opcao 1: comprou uma carta que nao era bomba
+int compra_segura(Jogo *jogo) {
+    // se so restam bombas no baralho, nao existe carta segura
+    if (jogo->cartas - jogo->bombas < 1) {
+        return 0;
+    }
+
+    jogo->cartas--;          // uma carta saiu do baralho
+    terminar_turno(jogo);
     return 1;
 }
 
-int bomba_desarmada(Jogo *j) {
-    if (j->bombas < 1) return 0;
-    /* A bomba sai do baralho e volta: o numero de cartas nao muda. */
-    encerrar_turno(j);
+// Opcao 2: comprou a bomba, mas tinha um Desarmar
+int bomba_desarmada(Jogo *jogo) {
+    if (jogo->bombas < 1) {
+        return 0;
+    }
+
+    // a bomba volta para o baralho, entao as contagens nao mudam
+    terminar_turno(jogo);
     return 1;
 }
 
-int bomba_explodiu(Jogo *j) {
-    if (j->bombas < 1) return 0;
-    j->cartas--;
-    j->bombas--;
-    j->jogadores[j->atual].vivo = 0;
-    if (!fim_de_jogo(j)) {
-        proximo_jogador(j);
-        j->turnosRestantes = 1;     /* turnos acumulados do eliminado se perdem */
+// Opcao 3: comprou a bomba e nao tinha Desarmar
+int bomba_explodiu(Jogo *jogo) {
+    if (jogo->bombas < 1) {
+        return 0;
+    }
+
+    jogo->cartas--;
+    jogo->bombas--;
+    jogo->jogadores[jogo->vezAtual].vivo = 0;   // o jogador foi eliminado
+
+    // se o jogo nao acabou, passa a vez para o proximo
+    if (fim_de_jogo(jogo) == 0) {
+        passar_vez(jogo);
+        jogo->turnosRestantes = 1;
     }
     return 1;
 }
 
-int pular(Jogo *j) {
-    encerrar_turno(j);               /* termina um turno sem comprar */
+// Opcao 4: usou a carta Pular (termina o turno sem comprar)
+int pular(Jogo *jogo) {
+    terminar_turno(jogo);
     return 1;
 }
 
-int atacar(Jogo *j) {
-    int pendentes = j->turnosRestantes;
-    proximo_jogador(j);              /* encerra todos os turnos do atacante */
-    /* Se o atacante ja estava sob ataque, os turnos se acumulam. */
-    j->turnosRestantes = (pendentes <= 1) ? 2 : pendentes + 2;
+// Opcao 5: usou a carta Atacar
+// O jogador atual nao compra e o proximo joga 2 turnos
+int atacar(Jogo *jogo) {
+    int turnosAntes = jogo->turnosRestantes;
+
+    passar_vez(jogo);
+
+    if (turnosAntes <= 1) {
+        jogo->turnosRestantes = 2;
+    } else {
+        // se o atacante ja tinha sido atacado, os turnos se acumulam
+        jogo->turnosRestantes = turnosAntes + 2;
+    }
     return 1;
 }
