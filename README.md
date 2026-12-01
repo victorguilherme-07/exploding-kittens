@@ -52,11 +52,51 @@ Facilitar o jogo com cartas físicas, deixando para o sistema o que é mais fác
 
 ---
 
+## 📁 Estrutura do projeto
+
+```
+exploding-kittens/
+├── main.c            # programa principal (junta a interface com a lógica)
+├── Makefile          # facilita a compilação
+└── src/
+    ├── logica.h / logica.c       # regras: turnos, bombas, Atacar e chance de explodir
+    └── interface.h / interface.c # tela e leitura do que o usuário digita
+```
+
+O código foi desenvolvido por partes, em branches:
+
+| Branch | Conteúdo |
+|---|---|
+| `feat/logica` | regras do jogo (`logica.h` e `logica.c`) |
+| `feat/interface` | tela e entrada de dados (`interface.h` e `interface.c`) |
+| `feat/main-loop` | programa principal e `Makefile` |
+
+---
+
+## 🔧 Como compilar e rodar
+
+É preciso ter um compilador C (por exemplo, o **gcc**) instalado.
+
+```
+gcc -Wall -Wextra -std=c99 -o kittens main.c src/logica.c src/interface.c
+```
+
+Ou, se o `make` estiver instalado:
+
+```
+make
+```
+
+Para executar:
+
+- Windows: `kittens.exe`
+- Linux/macOS: `./kittens`
+
 ---
 
 ## 🕹️ Como usar
 
-1. Informe a quantidade de jogadores e os nomes.
+1. Informe a quantidade de jogadores, os nomes (sem espaços) e quantas cartas há no baralho no início.
 2. Jogue normalmente com as cartas físicas.
 3. No fim de cada turno, informe ao programa como ele terminou:
 
