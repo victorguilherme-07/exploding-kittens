@@ -1,6 +1,6 @@
 ﻿# exploding-kittens
 
-# 💣 Exploding Kittens — CaTI's Sistema de Controle em C
+# 💣 Exploding Kittens | CaTI's - Sistema de Controle em C
 
 Projeto desenvolvido para o curso de **Análise e Desenvolvimento de Sistemas (IFPR)**.
 
