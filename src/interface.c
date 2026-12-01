@@ -59,7 +59,7 @@ void ler_nomes(Jogo *j, int qtd) {
         if (!fgets(buf, sizeof buf, stdin)) exit(0);
         buf[strcspn(buf, "\r\n")] = '\0';
         if (buf[0] == '\0') snprintf(buf, sizeof buf, "Jogador %d", i + 1);
-        snprintf(j->jogadores[i].nome, MAX_NOME, "%s", buf);
+        snprintf(j->jogadores[i].nome, MAX_NOME, "%.*s", MAX_NOME - 1, buf);
     }
 }
 
