@@ -48,7 +48,7 @@ static int ler_int(const char *msg, int min, int max) {
 }
 
 int ler_qtd_jogadores(void) {
-    printf(NEG "=== EXPLODING KITTENS - Mestre do Jogo ===\n" RESET "\n");
+    printf(NEG "=== EXPLODING KITTENS - CaTI's ===\n" RESET "\n");
     return ler_int("Quantos jogadores (3 a 5)? ", MIN_JOGADORES, MAX_JOGADORES);
 }
 
