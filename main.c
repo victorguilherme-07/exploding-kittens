@@ -12,6 +12,7 @@ int main(void) {
     int opcao;
     int deuCerto;
 
+    mostrar_logo();
     preparar_terminal();
 
     // 1) Cadastro inicial
