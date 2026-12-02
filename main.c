@@ -1,6 +1,11 @@
 /**
  * @file main.c
  * @brief Programa principal: junta a interface (tela) com a lógica (regras).
+ *
+ * Como o jogo funciona: as cartas ficam na mesa (físicas). O programa
+ * não sorteia nem guarda cartas. A cada turno, o jogador informa o que
+ * aconteceu e o programa atualiza o placar: cartas e bombas restantes,
+ * jogadores vivos, de quem é a vez e a chance de explodir.
  */
 
 #include <stdio.h>
@@ -19,7 +24,7 @@ int main(void) {
     Jogo jogo;
     int qtd;
     int cartas;
-    int opcao;
+    OpcaoTurno opcao;
     int deuCerto;
 
     preparar_terminal();
@@ -38,22 +43,22 @@ int main(void) {
 
         /* Cada opção do menu chama uma função da lógica. */
         switch (opcao) {
-            case 1:
+            case OPCAO_COMPRA_SEGURA:
                 deuCerto = compra_segura(&jogo);
                 break;
-            case 2:
+            case OPCAO_BOMBA_DESARMADA:
                 deuCerto = bomba_desarmada(&jogo);
                 break;
-            case 3:
+            case OPCAO_BOMBA_EXPLODIU:
                 deuCerto = bomba_explodiu(&jogo);
                 break;
-            case 4:
+            case OPCAO_PULAR:
                 deuCerto = pular(&jogo);
                 break;
-            case 5:
+            case OPCAO_ATACAR:
                 deuCerto = atacar(&jogo);
                 break;
-            case 0:
+            case OPCAO_SAIR:
                 return 0;  /* Sai do programa. */
         }
 
