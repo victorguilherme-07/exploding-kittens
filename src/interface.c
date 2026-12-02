@@ -1,18 +1,16 @@
-/**
- * @file interface.c
- * @brief Implementação da interface: tudo o que aparece na tela e tudo
- *        o que o usuário digita.
- */
+// interface.c
+// Tudo o que aparece na tela e tudo o que o usuario digita.
 
 #include <stdio.h>
 #include <stdlib.h>
 #include "interface.h"
 
-/** Quantidade máxima de cartas aceita no baralho inicial. */
-#define MAX_CARTAS 200
+#define MAX_CARTAS 200   // maximo de cartas aceito no baralho
 
-void mostrar_logo(){
-    char LOGO_JOGO[][200] = {
+// Desenha a logo. Cada linha do desenho fica em uma linha da matriz.
+void mostrar_logo() {
+    int i;
+    char logo[19][200] = {
         "                ######",
         "          ###+-........-+###                #--------------------##---------###.....+#",
         "        #+..................##              #-...................##.........###.....+#",
@@ -34,129 +32,111 @@ void mostrar_logo(){
         "           ############           ####                                                #####"
     };
 
-    int quantidadeLinhas = sizeof(LOGO_JOGO) / sizeof(LOGO_JOGO[0]);
-
-    for (int i = 0; i < quantidadeLinhas; i++) {
-        printf("%s\n", LOGO_JOGO[i]);
+    // o for percorre as 19 linhas da matriz e imprime uma por uma
+    for (i = 0; i < 19; i++) {
+        printf("%s\n", logo[i]);
     }
-
 }
 
-void preparar_terminal(void) {
-#ifdef _WIN32
-system("cls");
-system("chcp 65001 > nul");
-#endif
-}
-
-void limpar_tela(void) {
-    /* O comando muda de acordo com o sistema operacional. */
-#ifdef _WIN32
+// Deixa o terminal pronto (limpa e permite acentos no Windows)
+void preparar_terminal() {
     system("cls");
-#else
-    system("clear");
-#endif
+    system("chcp 65001 > nul");
 }
 
-/**
- * @brief Descarta o que sobrou digitado no teclado até o ENTER.
- *
- * Evita bugs de leitura em chamadas seguidas de scanf.
- */
-static void limpar_buffer(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
-        /* Só descarta os caracteres até o ENTER. */
-    }
+// Limpa a tela
+void limpar_tela() {
+    system("cls");
 }
 
-void esperar_enter(void) {
+// Pausa ate o usuario apertar ENTER
+void esperar_enter() {
     printf("\n[Aperte ENTER para continuar]");
     getchar();
 }
 
-/**
- * @brief Lê um número inteiro, repetindo a pergunta até ele ser válido.
- * @param mensagem Texto exibido antes da leitura.
- * @param min      Menor valor aceito.
- * @param max      Maior valor aceito.
- * @return Número digitado, garantidamente entre min e max.
- */
-static int ler_numero(char mensagem[], int min, int max) {
-    int numero;
-    int lidos;
+// Le um numero entre min e max.
+// Se o usuario digitar algo invalido, pergunta de novo.
+int ler_numero(char mensagem[], int min, int max) {
+    int numero = min - 1;   // comeca invalido so para entrar no while
 
-    do {
+    while (numero < min || numero > max) {
         printf("%s", mensagem);
-        lidos = scanf("%d", &numero);
-        limpar_buffer();
+        scanf("%d", &numero);
 
-        if (lidos != 1 || numero < min || numero > max) {
+        // descarta o que sobrou digitado (como o ENTER) ate o fim da linha
+        while (getchar() != '\n') {
+        }
+
+        if (numero < min || numero > max) {
             printf("Opção inválida! Digite um número de %d a %d.\n", min, max);
         }
-    } while (lidos != 1 || numero < min || numero > max);
+    }
 
     return numero;
 }
 
-int ler_qtd_jogadores(void) {
-    char pergunta[40];
-
+// Pergunta quantos jogadores vao jogar
+int ler_qtd_jogadores() {
     mostrar_logo();
-
-    /* Monta o texto com os limites reais, para não ficarem fixos no código. */
-    snprintf(pergunta, sizeof(pergunta), "Quantos jogadores (%d a %d)? ",
-             MIN_JOGADORES, MAX_JOGADORES);
-    return ler_numero(pergunta, MIN_JOGADORES, MAX_JOGADORES);
+    return ler_numero("Quantos jogadores (3 a 5)? ", MIN_JOGADORES, MAX_JOGADORES);
 }
 
-void ler_nomes(Jogo *jogo, int qtd) {
+// Le o nome de cada jogador
+Jogo ler_nomes(Jogo jogo, int qtd) {
     int i;
 
     for (i = 0; i < qtd; i++) {
         printf("Nome do jogador %d (sem espaços): ", i + 1);
-        /* %29s lê no máximo 29 letras: TAM_NOME (30) menos 1 espaço para o '\0'. */
-        scanf("%29s", jogo->jogadores[i].nome);
-        limpar_buffer();
+        // %29s le no maximo 29 letras, para caber no vetor de 30 posicoes
+        scanf("%29s", jogo.jogadores[i].nome);
+
+        // descarta o que sobrou digitado
+        while (getchar() != '\n') {
+        }
     }
+    return jogo;
 }
 
+// Pergunta quantas cartas tem o baralho no comeco
 int ler_cartas_iniciais(int bombas) {
     printf("\nO jogo terá %d bomba(s) (jogadores - 1).\n", bombas);
     printf("Depois de distribuir as cartas e colocar as bombas,\n");
     return ler_numero("quantas cartas há no baralho (contando as bombas)? ", bombas + 1, MAX_CARTAS);
 }
 
-void mostrar_placar(Jogo *jogo) {
+// Mostra o estado do jogo no inicio de cada turno
+void mostrar_placar(Jogo jogo) {
     int i;
 
     limpar_tela();
     printf("========================================\n");
     printf("Vez de: %s (turnos restantes: %d)\n",
-           jogo->jogadores[jogo->vezAtual].nome, jogo->turnosRestantes);
+           jogo.jogadores[jogo.vezAtual].nome, jogo.turnosRestantes);
     printf("========================================\n");
     printf("Cartas: %d | Bombas: %d | Chance de explodir: %.1f%%\n",
-           jogo->cartas, jogo->bombas, chance_explodir(jogo));
+           jogo.cartas, jogo.bombas, chance_explodir(jogo));
 
-    /* Lista quem ainda está vivo. */
+    // lista quem ainda esta vivo
     printf("Vivos: ");
-    for (i = 0; i < jogo->qtdJogadores; i++) {
-        if (jogo->jogadores[i].vivo == 1) {
-            printf("[%s] ", jogo->jogadores[i].nome);
+    for (i = 0; i < jogo.qtdJogadores; i++) {
+        if (jogo.jogadores[i].vivo == 1) {
+            printf("[%s] ", jogo.jogadores[i].nome);
         }
     }
 
-    /* Lista quem já foi eliminado. */
+    // lista quem ja foi eliminado
     printf("\nEliminados: ");
-    for (i = 0; i < jogo->qtdJogadores; i++) {
-        if (jogo->jogadores[i].vivo == 0) {
-            printf("%s ", jogo->jogadores[i].nome);
+    for (i = 0; i < jogo.qtdJogadores; i++) {
+        if (jogo.jogadores[i].vivo == 0) {
+            printf("%s ", jogo.jogadores[i].nome);
         }
     }
     printf("\n----------------------------------------\n");
 }
 
-int ler_opcao_turno(void) {
+// Mostra o menu do turno e devolve a opcao escolhida
+int ler_opcao_turno() {
     printf("Como terminou o turno?\n");
     printf("  1 - Comprei carta (segura)\n");
     printf("  2 - Comprei bomba e desarmei\n");
@@ -167,16 +147,18 @@ int ler_opcao_turno(void) {
     return ler_numero("> ", 0, 5);
 }
 
+// Mostra um aviso e espera o usuario ler
 void mostrar_mensagem(char mensagem[]) {
     printf("\n%s\n", mensagem);
     esperar_enter();
 }
 
-void mostrar_vencedor(Jogo *jogo) {
+// Mostra quem ganhou
+void mostrar_vencedor(Jogo jogo) {
     int posicao = posicao_vencedor(jogo);
 
     limpar_tela();
     if (posicao >= 0) {
-        printf("\n*** %s é o vencedor! ***\n\n", jogo->jogadores[posicao].nome);
+        printf("\n*** %s é o vencedor! ***\n\n", jogo.jogadores[posicao].nome);
     }
 }
