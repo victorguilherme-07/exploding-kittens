@@ -144,7 +144,7 @@ Como terminou o turno?
 
 - **Instituição:** Instituto Federal do Paraná (IFPR)
 - **Curso:** Análise e Desenvolvimento de Sistemas
-- **Professor(a):** [Guilherme Akira Demenech Mori]
-- **Ano/Semestre:** [1 ano/2 semestre]
+- **Professor(a):** Guilherme Akira Demenech Mori
+- **Ano/Semestre:** 1 ano/2 semestre
 
 
