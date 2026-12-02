@@ -6,6 +6,9 @@
 
 #include "logica.h"
 
+// Mostra o logo do jogo na tela
+void mostrar_logo(void);
+
 // Prepara o terminal para mostrar acentos (so faz algo no Windows)
 void preparar_terminal(void);
 
