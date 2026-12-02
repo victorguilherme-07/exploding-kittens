@@ -10,6 +10,18 @@
 #include "logica.h"
 
 /**
+ * @brief Opções do menu de turno (o número digitado pelo usuário).
+ */
+typedef enum {
+    OPCAO_SAIR = 0,             /**< Encerra o programa. */
+    OPCAO_COMPRA_SEGURA = 1,    /**< Comprou uma carta que não era bomba. */
+    OPCAO_BOMBA_DESARMADA = 2,  /**< Comprou uma bomba e usou o Desarme. */
+    OPCAO_BOMBA_EXPLODIU = 3,   /**< Comprou uma bomba e explodiu. */
+    OPCAO_PULAR = 4,            /**< Usou a carta Pular. */
+    OPCAO_ATACAR = 5            /**< Usou a carta Atacar. */
+} OpcaoTurno;
+
+/**
  * @brief Mostra a logo do jogo na tela.
  */
 void mostrar_logo(void);
@@ -58,7 +70,7 @@ void mostrar_placar(Jogo *jogo);
 
 /**
  * @brief Mostra o menu do turno e lê a opção escolhida.
- * @return Opção digitada, de 0 a 5.
+ * @return Opção digitada, um dos valores de OpcaoTurno.
  */
 int ler_opcao_turno(void);
 

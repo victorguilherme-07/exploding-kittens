@@ -8,6 +8,9 @@
 #include <stdlib.h>
 #include "interface.h"
 
+/** Quantidade máxima de cartas aceita no baralho inicial. */
+#define MAX_CARTAS 200
+
 void mostrar_logo(){
     char LOGO_JOGO[][200] = {
         "                ######",
@@ -97,8 +100,14 @@ static int ler_numero(char mensagem[], int min, int max) {
 }
 
 int ler_qtd_jogadores(void) {
+    char pergunta[40];
+
     mostrar_logo();
-    return ler_numero("Quantos jogadores (3 a 5)? ", MIN_JOGADORES, MAX_JOGADORES);
+
+    /* Monta o texto com os limites reais, para não ficarem fixos no código. */
+    snprintf(pergunta, sizeof(pergunta), "Quantos jogadores (%d a %d)? ",
+             MIN_JOGADORES, MAX_JOGADORES);
+    return ler_numero(pergunta, MIN_JOGADORES, MAX_JOGADORES);
 }
 
 void ler_nomes(Jogo *jogo, int qtd) {
@@ -106,6 +115,7 @@ void ler_nomes(Jogo *jogo, int qtd) {
 
     for (i = 0; i < qtd; i++) {
         printf("Nome do jogador %d (sem espaços): ", i + 1);
+        /* %29s lê no máximo 29 letras: TAM_NOME (30) menos 1 espaço para o '\0'. */
         scanf("%29s", jogo->jogadores[i].nome);
         limpar_buffer();
     }
@@ -114,7 +124,7 @@ void ler_nomes(Jogo *jogo, int qtd) {
 int ler_cartas_iniciais(int bombas) {
     printf("\nO jogo terá %d bomba(s) (jogadores - 1).\n", bombas);
     printf("Depois de distribuir as cartas e colocar as bombas,\n");
-    return ler_numero("quantas cartas há no baralho (contando as bombas)? ", bombas + 1, 200);
+    return ler_numero("quantas cartas há no baralho (contando as bombas)? ", bombas + 1, MAX_CARTAS);
 }
 
 void mostrar_placar(Jogo *jogo) {
