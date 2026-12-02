@@ -7,42 +7,43 @@
 #include "src/interface.h"
 
 int main() {
-    Jogo jogo;
     int qtd;
     int cartas;
     int opcao;
+    int deuCerto;
 
     preparar_terminal();
 
     qtd = ler_qtd_jogadores();
-    jogo = ler_nomes(jogo, qtd);
+    ler_nomes(qtd);
     cartas = ler_cartas_iniciais(qtd - 1);
-    jogo = iniciar_jogo(jogo, qtd, cartas);
+    iniciar_jogo(qtd, cartas);
 
     // repete os turnos ate sobrar um jogador vivo
-    while (fim_de_jogo(jogo) == 0) {
-        mostrar_placar(jogo);
+    while (fim_de_jogo() == 0) {
+        mostrar_placar();
         opcao = ler_opcao_turno();
+        deuCerto = 1;
 
         if (opcao == 1) {
-            jogo = compra_segura(jogo);
+            deuCerto = compra_segura();
         } else if (opcao == 2) {
-            jogo = bomba_desarmada(jogo);
+            deuCerto = bomba_desarmada();
         } else if (opcao == 3) {
-            jogo = bomba_explodiu(jogo);
+            deuCerto = bomba_explodiu();
         } else if (opcao == 4) {
-            jogo = pular(jogo);
+            deuCerto = pular();
         } else if (opcao == 5) {
-            jogo = atacar(jogo);
+            deuCerto = atacar();
         } else {
             return 0;
         }
 
-        if (jogo.jogadaValida == 0) {
+        if (deuCerto == 0) {
             mostrar_mensagem("Jogada impossível com o baralho atual.");
         }
     }
 
-    mostrar_vencedor(jogo);
+    mostrar_vencedor();
     return 0;
 }

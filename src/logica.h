@@ -20,21 +20,24 @@ typedef struct {
     int turnosRestantes;  // sobe para 2 quando alguem ataca
     int cartas;
     int bombas;
-    int jogadaValida;     // 0 se a jogada nao era possivel
 } Jogo;
 
-// as funcoes recebem o jogo e devolvem o jogo atualizado
-Jogo iniciar_jogo(Jogo jogo, int qtdJogadores, int cartasIniciais);
+// variavel global: guarda o jogo inteiro e todas as funcoes usam a mesma.
+// o extern avisa que ela foi criada em outro arquivo (no logica.c)
+extern Jogo jogo;
 
-int contar_vivos(Jogo jogo);
-int fim_de_jogo(Jogo jogo);
-int posicao_vencedor(Jogo jogo);
-double chance_explodir(Jogo jogo);
+void iniciar_jogo(int qtdJogadores, int cartasIniciais);
 
-Jogo compra_segura(Jogo jogo);
-Jogo bomba_desarmada(Jogo jogo);
-Jogo bomba_explodiu(Jogo jogo);
-Jogo pular(Jogo jogo);
-Jogo atacar(Jogo jogo);
+int contar_vivos();
+int fim_de_jogo();
+int posicao_vencedor();
+double chance_explodir();
+
+// retornam 1 se a jogada foi feita e 0 se ela era impossivel
+int compra_segura();
+int bomba_desarmada();
+int bomba_explodiu();
+int pular();
+int atacar();
 
 #endif

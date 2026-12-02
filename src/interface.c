@@ -47,26 +47,35 @@ void limpar_tela() {
     system("cls");
 }
 
+// le e joga fora o que sobrou digitado, ate o ENTER
+void limpar_teclado() {
+    int tecla = getchar();
+
+    while (tecla != '\n') {
+        tecla = getchar();
+    }
+}
+
 void esperar_enter() {
     printf("\n[Aperte ENTER para continuar]");
     getchar();
 }
 
 // repete a pergunta ate o numero ficar entre min e max
+// (o scanf devolve 1 quando consegue ler um numero)
 int ler_numero(char mensagem[], int min, int max) {
-    int numero = min - 1;
+    int numero;
+    int lidos;
 
-    while (numero < min || numero > max) {
+    printf("%s", mensagem);
+    lidos = scanf("%d", &numero);
+    limpar_teclado();
+
+    while (lidos != 1 || numero < min || numero > max) {
+        printf("Opção inválida! Digite um número de %d a %d.\n", min, max);
         printf("%s", mensagem);
-        scanf("%d", &numero);
-
-        // limpa o que sobrou digitado no teclado
-        while (getchar() != '\n') {
-        }
-
-        if (numero < min || numero > max) {
-            printf("Opção inválida! Digite um número de %d a %d.\n", min, max);
-        }
+        lidos = scanf("%d", &numero);
+        limpar_teclado();
     }
     return numero;
 }
@@ -76,16 +85,14 @@ int ler_qtd_jogadores() {
     return ler_numero("Quantos jogadores (3 a 5)? ", MIN_JOGADORES, MAX_JOGADORES);
 }
 
-Jogo ler_nomes(Jogo jogo, int qtd) {
+void ler_nomes(int qtd) {
     int i;
 
     for (i = 0; i < qtd; i++) {
         printf("Nome do jogador %d (sem espaços): ", i + 1);
         scanf("%29s", jogo.jogadores[i].nome);
-        while (getchar() != '\n') {
-        }
+        limpar_teclado();
     }
-    return jogo;
 }
 
 int ler_cartas_iniciais(int bombas) {
@@ -94,7 +101,7 @@ int ler_cartas_iniciais(int bombas) {
     return ler_numero("quantas cartas há no baralho (contando as bombas)? ", bombas + 1, MAX_CARTAS);
 }
 
-void mostrar_placar(Jogo jogo) {
+void mostrar_placar() {
     int i;
 
     limpar_tela();
@@ -103,7 +110,7 @@ void mostrar_placar(Jogo jogo) {
            jogo.jogadores[jogo.vezAtual].nome, jogo.turnosRestantes);
     printf("========================================\n");
     printf("Cartas: %d | Bombas: %d | Chance de explodir: %.1f%%\n",
-           jogo.cartas, jogo.bombas, chance_explodir(jogo));
+           jogo.cartas, jogo.bombas, chance_explodir());
 
     printf("Vivos: ");
     for (i = 0; i < jogo.qtdJogadores; i++) {
@@ -137,8 +144,8 @@ void mostrar_mensagem(char mensagem[]) {
     esperar_enter();
 }
 
-void mostrar_vencedor(Jogo jogo) {
-    int posicao = posicao_vencedor(jogo);
+void mostrar_vencedor() {
+    int posicao = posicao_vencedor();
 
     limpar_tela();
     if (posicao >= 0) {

@@ -12,12 +12,12 @@ void limpar_tela();
 void esperar_enter();
 
 int ler_qtd_jogadores();
-Jogo ler_nomes(Jogo jogo, int qtd);
+void ler_nomes(int qtd);
 int ler_cartas_iniciais(int bombas);
 
-void mostrar_placar(Jogo jogo);
+void mostrar_placar();
 int ler_opcao_turno();
 void mostrar_mensagem(char mensagem[]);
-void mostrar_vencedor(Jogo jogo);
+void mostrar_vencedor();
 
 #endif
