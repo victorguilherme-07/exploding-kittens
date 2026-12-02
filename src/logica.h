@@ -1,50 +1,112 @@
-// logica.h
-// Aqui ficam as estruturas e as funcoes que controlam as regras do jogo.
+/**
+ * @file logica.h
+ * @brief Regras do jogo: estruturas de dados e funções que controlam
+ *        turnos, bombas, ataques e probabilidade de explosão.
+ */
 
 #ifndef LOGICA_H
 #define LOGICA_H
 
-#define MAX_JOGADORES 5   // maximo de jogadores
-#define MIN_JOGADORES 3   // minimo de jogadores
-#define TAM_NOME 30       // tamanho maximo do nome
+#define MAX_JOGADORES 5   /**< Quantidade máxima de jogadores. */
+#define MIN_JOGADORES 3   /**< Quantidade mínima de jogadores. */
+#define TAM_NOME 30       /**< Tamanho máximo do nome (com o '\0'). */
 
-// Guarda os dados de um jogador
+/**
+ * @brief Dados de um jogador.
+ */
 typedef struct {
-    char nome[TAM_NOME];
-    int vivo;             // 1 = ainda esta no jogo, 0 = explodiu
+    char nome[TAM_NOME];  /**< Nome do jogador. */
+    int vivo;             /**< 1 = ainda está no jogo, 0 = foi eliminado. */
 } Jogador;
 
-// Guarda tudo o que o jogo precisa saber
+/**
+ * @brief Estado completo de uma partida.
+ */
 typedef struct {
-    Jogador jogadores[MAX_JOGADORES];
-    int qtdJogadores;     // quantos jogadores a partida tem
-    int vezAtual;         // posicao do jogador da vez no vetor
-    int turnosRestantes;  // quantos turnos o jogador da vez ainda joga
-    int cartas;           // cartas que restam no baralho
-    int bombas;           // bombas que restam no baralho
+    Jogador jogadores[MAX_JOGADORES];  /**< Jogadores cadastrados. */
+    int qtdJogadores;                  /**< Quantidade de jogadores da partida. */
+    int vezAtual;                      /**< Posição do jogador da vez no vetor. */
+    int turnosRestantes;               /**< Turnos que o jogador da vez ainda joga. */
+    int cartas;                        /**< Cartas que restam no baralho. */
+    int bombas;                        /**< Bombas que restam no baralho. */
 } Jogo;
 
-// Prepara o jogo para comecar (os nomes ja devem estar preenchidos)
+/**
+ * @brief Prepara o jogo para começar.
+ * @param jogo           Jogo a ser iniciado (os nomes já devem estar preenchidos).
+ * @param qtdJogadores   Quantidade de jogadores da partida.
+ * @param cartasIniciais Total de cartas no baralho, contando as bombas.
+ */
 void iniciar_jogo(Jogo *jogo, int qtdJogadores, int cartasIniciais);
 
-// Conta quantos jogadores ainda estao vivos
+/**
+ * @brief Conta quantos jogadores ainda estão vivos.
+ * @param jogo Jogo a ser consultado.
+ * @return Número de jogadores vivos.
+ */
 int contar_vivos(Jogo *jogo);
 
-// Retorna 1 se o jogo acabou (sobrou so um jogador vivo)
+/**
+ * @brief Verifica se a partida terminou.
+ * @param jogo Jogo a ser consultado.
+ * @return 1 se sobrou apenas um jogador vivo, 0 caso contrário.
+ */
 int fim_de_jogo(Jogo *jogo);
 
-// Retorna a posicao do vencedor (ou -1 se o jogo nao acabou)
+/**
+ * @brief Procura o vencedor da partida.
+ * @param jogo Jogo a ser consultado.
+ * @return Posição do vencedor no vetor de jogadores, ou -1 se o jogo
+ *         ainda não acabou.
+ */
 int posicao_vencedor(Jogo *jogo);
 
-// Calcula a chance (em %) de explodir na proxima compra
+/**
+ * @brief Calcula a chance de explodir na próxima compra.
+ * @param jogo Jogo a ser consultado.
+ * @return Probabilidade em porcentagem (0.0 se o baralho estiver vazio).
+ */
 double chance_explodir(Jogo *jogo);
 
-// Cada funcao abaixo representa uma opcao do menu.
-// Retornam 1 se deu certo e 0 se a jogada nao e possivel.
+/*
+ * As funções abaixo representam as opções do menu de turno.
+ * Todas retornam 1 se a jogada foi aplicada e 0 se ela não é possível
+ * com o baralho atual.
+ */
+
+/**
+ * @brief Registra a compra de uma carta que não era bomba.
+ * @param jogo Jogo a ser atualizado.
+ * @return 1 em caso de sucesso, 0 se o baralho só tem bombas.
+ */
 int compra_segura(Jogo *jogo);
+
+/**
+ * @brief Registra a compra de uma bomba que foi desarmada.
+ * @param jogo Jogo a ser atualizado.
+ * @return 1 em caso de sucesso, 0 se não há bombas no baralho.
+ */
 int bomba_desarmada(Jogo *jogo);
+
+/**
+ * @brief Registra a compra de uma bomba sem Desarme (jogador eliminado).
+ * @param jogo Jogo a ser atualizado.
+ * @return 1 em caso de sucesso, 0 se não há bombas no baralho.
+ */
 int bomba_explodiu(Jogo *jogo);
+
+/**
+ * @brief Registra o uso da carta Pular (termina o turno sem comprar).
+ * @param jogo Jogo a ser atualizado.
+ * @return Sempre 1.
+ */
 int pular(Jogo *jogo);
+
+/**
+ * @brief Registra o uso da carta Atacar (o próximo jogador joga 2 turnos).
+ * @param jogo Jogo a ser atualizado.
+ * @return Sempre 1.
+ */
 int atacar(Jogo *jogo);
 
 #endif
