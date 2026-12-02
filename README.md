@@ -70,7 +70,14 @@ O código foi desenvolvido por partes, em branches:
 | `feat/logica` | regras do jogo (`logica.h` e `logica.c`) |
 | `feat/interface` | tela e entrada de dados (`interface.h` e `interface.c`) |
 | `feat/main-loop` | programa principal e `Makefile` |
+| `docs/comentarios-logica` | Padronização dos comentários da lógica no estilo Doxygen |
+| `docs/comentarios-interface` | Padronização dos comentários da interface no estilo Doxygen |
+| `docs/comentarios-main` | Padronização dos comentários do programa principal no estilo Doxygen |
+| `fix/logo-duplicada` | Remoção de uma chamada duplicada da função `mostrar_logo()` |
+| `chore/ignora-executaveis` | Criação do `.gitignore` e remoção do executável do controle de versão |
 
+
+As alterações foram integradas à branch principal (`main`) por meio de Pull Requests.
 ---
 
 ## 🔧 Como compilar e rodar
